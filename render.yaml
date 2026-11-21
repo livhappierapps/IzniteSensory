@@ -1,0 +1,31 @@
+# Render Blueprint for the AIs & Ears API.
+# NOT applied yet: creating the service requires Liv's approval (Starter plan is paid, ~$7/mo).
+services:
+  - type: web
+    name: ais-and-ears-api
+    runtime: docker
+    plan: starter            # always-on; the free plan's sleep/cold start is what broke v1
+    region: oregon
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    branch: main
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - pnpm-lock.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: XAI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_JWKS_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

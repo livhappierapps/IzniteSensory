@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Clean check (no old-platform references, no legacy images)
+        run: node scripts/check-clean.mjs
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint (theme locked-pair rule)
+        run: pnpm lint
+      - name: Test
+        run: pnpm test
+      - name: Expo config validates
+        working-directory: apps/mobile
+        run: npx expo config --type public > /dev/null
+
+  api-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API Docker image (with ffmpeg)
+        run: docker build -f apps/api/Dockerfile -t aae-api:ci .
+      - name: Smoke test /healthz and ffmpeg
+        run: |
+          docker run -d --name api -p 3000:3000 aae-api:ci
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done
+          curl -fsS -o /dev/null -w "healthz %{http_code} in %{time_total}s\n" http://127.0.0.1:3000/healthz
+          docker exec api ffmpeg -version | head -1
