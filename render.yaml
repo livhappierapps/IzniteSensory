@@ -1,10 +1,13 @@
-# Render Blueprint for the AIs & Ears API.
-# NOT applied yet: creating the service requires Liv's approval (Starter plan is paid, ~$7/mo).
+# Render Blueprint for the Fastify API (apps/api). SECONDARY / OPTIONAL — NOT applied.
+# The PRIMARY backend is the Cloudflare Worker in apps/worker (Workers FREE plan, no cold-start sleep).
+# This is kept only for later phases that need ffmpeg (music analysis, Phase 3), which Workers can't run.
+# Plan is FREE ($0): it sleeps after ~15 min idle and cold-starts slowly, so never put the
+# realtime token endpoint here. Nothing in this file costs money as written.
 services:
   - type: web
     name: ais-and-ears-api
     runtime: docker
-    plan: starter            # always-on; the free plan's sleep/cold start is what broke v1
+    plan: free               # $0; sleeps when idle (fine for non-latency-critical jobs)
     region: oregon
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .

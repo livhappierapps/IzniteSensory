@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Stack } from "expo-router";
 import { colors, radius, space } from "@aae/theme";
+import { API_URL } from "../src/api";
 
 // Phase 0 shell. Pink is always paired with turquoise (locked-pair rule).
 export default function Home() {
@@ -12,6 +13,7 @@ export default function Home() {
       </View>
       <Text style={styles.title}>AIs & Ears</Text>
       <Text style={styles.sub}>Phase 0 shell — voice loop arrives in Phase 1.</Text>
+      <Text style={styles.api}>API: {API_URL}</Text>
     </View>
   );
 }
@@ -25,4 +27,5 @@ const styles = StyleSheet.create({
   ringInner: { width: 112, height: 112, borderRadius: radius.pill, borderWidth: 5, borderColor: colors.neonPink },
   title: { color: colors.text, fontSize: 28, fontWeight: "700", marginTop: space.lg },
   sub: { color: colors.textMuted, fontSize: 14, marginTop: space.sm, textAlign: "center" },
+  api: { color: colors.textMuted, fontSize: 12, marginTop: space.sm, textAlign: "center" },
 });

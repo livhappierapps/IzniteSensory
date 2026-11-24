@@ -24,6 +24,11 @@ jobs:
         run: pnpm lint
       - name: Test
         run: pnpm test
+      - name: Worker bundles (wrangler deploy --dry-run, no account)
+        working-directory: apps/worker
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: pnpm build:check
       - name: Expo config validates
         working-directory: apps/mobile
         run: npx expo config --type public > /dev/null
