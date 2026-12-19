@@ -9,12 +9,12 @@ services:
     plan: free
     rootDir: .
     # If you add a schema step (the live "aisandears" service's dashboard build runs
-    # `pnpm --filter @workspace/db run push-force`), it is non-destructive: that
+    # `pnpm --filter @iznite-sensory/db run push-force`), it is non-destructive: that
     # script is plain `drizzle-kit push` limited to tablesFilter ["paid_sessions"].
     # Data-loss changes are never auto-approved; with no TTY they are skipped and
     # an error is logged. Never add --force back.
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @workspace/api-server run build
-    startCommand: node artifacts/api-server/dist/index.mjs
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @iznite-sensory/engine run build
+    startCommand: node services/engine/dist/index.mjs
     healthCheckPath: /api/healthz
 
     envVars:

@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import type { Session, InsertSession } from "@workspace/db/schema";
+import type { Session, InsertSession } from "@iznite-sensory/db/schema";
 import { logger } from "./lib/logger";
 
 /**
@@ -10,7 +10,7 @@ import { logger } from "./lib/logger";
  * local development and smoke tests — sessions are lost on restart, so always
  * set DATABASE_URL in production.
  *
- * `@workspace/db` throws at import time when DATABASE_URL is missing, which is
+ * `@iznite-sensory/db` throws at import time when DATABASE_URL is missing, which is
  * why it is imported lazily here.
  */
 interface SessionStore {
@@ -24,7 +24,7 @@ interface SessionStore {
 }
 
 class PgStorage implements SessionStore {
-  private mod = Promise.all([import("@workspace/db"), import("drizzle-orm")]);
+  private mod = Promise.all([import("@iznite-sensory/db"), import("drizzle-orm")]);
 
   async createSession(data: InsertSession): Promise<Session> {
     const [{ db, sessionsTable }] = await this.mod;

@@ -9,7 +9,7 @@ import {
   normalizeToPcm16,
   AudioFormatError,
 } from "./audioFormat";
-import { sniffContainer } from "@workspace/media-utils";
+import { sniffContainer } from "@iznite-sensory/audio-core";
 
 let dir: string;
 /** Generate a 1 s 440 Hz tone in the given ffmpeg output format. */

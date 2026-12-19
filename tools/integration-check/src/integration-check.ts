@@ -4,10 +4,10 @@
  * Runs a suite of HTTP assertions against the running server.
  *
  * Usage:
- *   pnpm --filter @workspace/scripts run check
+ *   pnpm --filter @iznite-sensory/integration-check run check
  *
  * Override the target with:
- *   API_URL=https://aisandears.onrender.com/api pnpm --filter @workspace/scripts run check
+ *   API_URL=https://aisandears.onrender.com/api pnpm --filter @iznite-sensory/integration-check run check
  */
 
 const BASE = process.env.API_URL ?? "http://localhost:80/api";

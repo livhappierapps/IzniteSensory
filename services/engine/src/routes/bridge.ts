@@ -1,4 +1,4 @@
-import { normalizeApiOrigin } from "@workspace/media-utils";
+import { normalizeApiOrigin } from "@iznite-sensory/audio-core";
 /**
  * bridge.ts — Trusted external app session creation (Middleman / Middlemain)
  *

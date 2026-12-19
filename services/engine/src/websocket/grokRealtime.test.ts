@@ -422,7 +422,7 @@ describe("grokRealtime Middleman contract", () => {
     } as never);
     const { execFileSync } = await import("node:child_process");
     const { ffmpegPath } = await import("../lib/audioFormat");
-    const { sniffContainer } = await import("@workspace/media-utils");
+    const { sniffContainer } = await import("@iznite-sensory/audio-core");
     const m4a = execFileSync(ffmpegPath(), [
       "-hide_banner", "-loglevel", "error",
       "-f", "lavfi", "-i", "sine=frequency=440:duration=1",

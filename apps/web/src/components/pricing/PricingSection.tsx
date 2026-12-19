@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useGetProducts, useCreateCheckout, CheckoutRequestTier } from "@workspace/api-client-react";
+import { useGetProducts, useCreateCheckout, CheckoutRequestTier } from "@iznite-sensory/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, Mic, Video, Loader2, AlertCircle } from "lucide-react";

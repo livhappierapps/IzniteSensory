@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeApiOrigin, extractPcm16Wav } from "@workspace/media-utils";
+import { normalizeApiOrigin, extractPcm16Wav } from "@iznite-sensory/audio-core";
 import { handleClientFrame } from "./realtimeProtocol";
 
 function wav(extra = false) {

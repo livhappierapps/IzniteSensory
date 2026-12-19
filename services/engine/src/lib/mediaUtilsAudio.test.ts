@@ -13,7 +13,7 @@ import {
   sniffContainer,
   wavBase64ToPcmBase64,
   type AudioContainer,
-} from "@workspace/media-utils";
+} from "@iznite-sensory/audio-core";
 import { planAudio, planAudioBase64, AudioFormatError } from "./audioFormat";
 
 describe("sniffContainer (magic bytes, never file names)", () => {

@@ -30,7 +30,7 @@ import {
   formatHintMatches,
   isKnownFormatHint,
   isValidBase64,
-} from "@workspace/media-utils";
+} from "@iznite-sensory/audio-core";
 import { storage } from "../storage";
 import { logger } from "../lib/logger";
 import { AudioFormatError, normalizeToPcm16 } from "../lib/audioFormat";

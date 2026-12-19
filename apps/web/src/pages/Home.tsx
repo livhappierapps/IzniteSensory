@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, RefreshCcw } from "lucide-react";
-import { useVerifyCheckout, getVerifyCheckoutQueryKey } from "@workspace/api-client-react";
+import { useVerifyCheckout, getVerifyCheckoutQueryKey } from "@iznite-sensory/api-client-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { TabBar, type TabId } from "@/components/layout/TabBar";
 import { HomeTab } from "@/pages/tabs/HomeTab";

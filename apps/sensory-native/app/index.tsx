@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Stack } from "expo-router";
-import { colors, radius, space } from "@aae/theme";
+import { colors, radius, space } from "@iznite-sensory/theme";
 import { API_URL } from "../src/api";
 
 // Phase 0 shell. Pink is always paired with turquoise (locked-pair rule).

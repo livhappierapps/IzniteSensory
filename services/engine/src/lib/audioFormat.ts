@@ -3,7 +3,7 @@
  * raw PCM16, little-endian, 24 kHz, mono (what xAI Realtime accepts).
  *
  * Container detection, naming (extension/MIME/demuxer), hint handling, base64
- * validation and WAV parsing all live in `@workspace/media-utils` (audio.ts);
+ * validation and WAV parsing all live in `@iznite-sensory/audio-core` (audio.ts);
  * this module adds the Node-only part: planning and ffmpeg transcoding.
  *
  * Why: Middleman's Android recorder writes AAC-in-MP4 (or ADTS) into a file
@@ -27,7 +27,7 @@ import {
   isValidBase64,
   sniffContainer,
   type AudioContainer,
-} from "@workspace/media-utils";
+} from "@iznite-sensory/audio-core";
 
 const execFileAsync = promisify(execFile);
 

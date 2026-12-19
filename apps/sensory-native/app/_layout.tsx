@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { colors } from "@aae/theme";
+import { colors } from "@iznite-sensory/theme";
 
 export default function RootLayout() {
   return (

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { HealthCheckResponse } from "@workspace/api-zod";
+import { HealthCheckResponse } from "@iznite-sensory/api-zod";
 import { storage } from "../storage";
 import { ffmpegAvailable } from "../lib/audioFormat";
 

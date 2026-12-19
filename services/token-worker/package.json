@@ -1,5 +1,5 @@
 {
-  "name": "@aae/worker",
+  "name": "@iznite-sensory/token-worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 # Deployment reference (historical migration guide)
 
-> **2026-11-06 audit:** This PR was not deployed. The existing supplied API is `https://aisandears.onrender.com`; do not create a duplicate service just by following this older guide. Review [the audit](docs/AUDIT-2026-11-06.md) before release. No free-tier uptime, model-cost or no-credit-card guarantee is made. Deployment/signing/store operations require separate approval.
+> **2026-11-06 audit:** This PR was not deployed. The existing supplied API is `https://aisandears.onrender.com`; do not create a duplicate service just by following this older guide. Review [the audit](docs/archive/AUDIT-2026-11-06.md) before release. No free-tier uptime, model-cost or no-credit-card guarantee is made. Deployment/signing/store operations require separate approval.
 
 This is the Render / Neon / Cloudflare Pages deployment reference for AIs & Ears.
 
@@ -31,7 +31,7 @@ Click the **copy icon** next to it. (Two overlapping squares.)
 From a clone of this repo on your machine, run this (paste your connection string where it says `YOUR_NEON_URL`):
 
 ```bash
-DATABASE_URL="YOUR_NEON_URL" pnpm --filter @workspace/db run push
+DATABASE_URL="YOUR_NEON_URL" pnpm --filter @iznite-sensory/db run push
 ```
 
 There is no `db:push` script. `push` runs `drizzle-kit push` and is limited to the `paid_sessions` table. `push-force` is the same command.
@@ -85,7 +85,7 @@ Add each of these one at a time. Click **Add Environment Variable** for each:
 | `XAI_VOICE` | *(optional)* Defaults to `ara` (others: eve, leo, rex, sal) |
 | `XAI_VISION_MODEL` | *(optional)* Defaults to `grok-4.3` |
 
-See `artifacts/api-server/.env.example` for the full list.
+See `services/engine/.env.example` for the full list.
 
 **Owner pass:** sessions made with `OWNER_PASS` are stored in `paid_sessions`
 like paid ones but their payment id starts with `owner_comp_` (never a Whop
@@ -147,8 +147,8 @@ Select your `ais-and-ears` repo.
 **Step 16 — Configure the build**
 Set these values:
 - **Framework preset**: None (Custom)
-- **Build command**: `BASE_PATH=/ pnpm --filter @workspace/ais-and-ears run build`
-- **Build output directory**: `artifacts/ais-and-ears/dist/public`
+- **Build command**: `BASE_PATH=/ pnpm --filter @iznite-sensory/web run build`
+- **Build output directory**: `apps/web/dist/public`
 - **Root directory**: `/` (leave blank)
 
 **Step 17 — Add the environment variable**
@@ -178,7 +178,7 @@ Click **Save Changes**. Render will redeploy automatically (takes 1–2 min).
 ## PART 5 — Update the Mobile App
 
 **Step 20 — Update eas.json**
-Open `artifacts/ais-and-ears-native/eas.json`.
+Open `apps/sensory-native-legacy/eas.json`.
 Preview and production now use the public API origin:
 ```json
 "EXPO_PUBLIC_API_BASE_URL": "https://aisandears.onrender.com"
@@ -186,7 +186,7 @@ Preview and production now use the public API origin:
 This value is public build-time configuration, never an API key. The legacy `EXPO_PUBLIC_DOMAIN` remains accepted for compatibility; do not include arbitrary paths or an insecure remote HTTP origin.
 
 **Step 21 — Trigger new EAS builds**
-Only after separate build/signing approval and the provisioning checks in the audit: run the appropriate EAS build from `artifacts/ais-and-ears-native`. This audit ran config resolution and unsigned exports only, not an EAS build.
+Only after separate build/signing approval and the provisioning checks in the audit: run the appropriate EAS build from `apps/sensory-native-legacy`. This audit ran config resolution and unsigned exports only, not an EAS build.
 
 ---
 
@@ -217,7 +217,7 @@ The app runs on Render, a Neon (or other) Postgres, and optionally Cloudflare Pa
 
 ## Database schema step (safe by design)
 
-The live Render build runs `pnpm --filter @workspace/db run push-force`. Despite
+The live Render build runs `pnpm --filter @iznite-sensory/db run push-force`. Despite
 its historical name, that script is now plain `drizzle-kit push` (no `--force`)
 and `lib/db/drizzle.config.ts` limits it to `tablesFilter: ["paid_sessions"]`:
 

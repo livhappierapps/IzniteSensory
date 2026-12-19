@@ -8,7 +8,7 @@ Usage: python3 scripts/generate-placeholder-art.py
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-OUT = Path(__file__).resolve().parent.parent / "apps/mobile/assets/placeholder"
+OUT = Path(__file__).resolve().parent.parent / "apps/sensory-native/assets/placeholder"
 BG = (7, 6, 13, 255)          # theme.background #07060D
 PINK = (255, 43, 214, 255)    # theme.neonPink  #FF2BD6
 TURQ = (25, 242, 224, 255)    # theme.turquoise #19F2E0

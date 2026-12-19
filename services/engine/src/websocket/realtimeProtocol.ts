@@ -1,4 +1,4 @@
-import { PCM_SAMPLE_RATE } from "@workspace/media-utils";
+import { PCM_SAMPLE_RATE } from "@iznite-sensory/audio-core";
 import { AudioFormatError, planAudioBase64, type Compressed } from "../lib/audioFormat";
 /**
  * realtimeProtocol.ts — pure helpers that adapt traffic between our clients

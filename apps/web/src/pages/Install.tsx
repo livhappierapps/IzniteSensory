@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { normalizeApiOrigin } from "@workspace/media-utils";
+import { normalizeApiOrigin } from "@iznite-sensory/audio-core";
 import { Helmet } from "react-helmet-async";
 import { Download, Smartphone, Shield, Zap } from "lucide-react";
 

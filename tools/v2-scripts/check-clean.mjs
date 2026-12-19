@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 // Built from parts so this file does not match its own check.
 const FORBIDDEN = new RegExp(["re", "pl", "it"].join(""), "i");
 const IMAGE = /\.(png|jpe?g|gif|webp|svg|ico|icns|heic|heif|bmp|tiff?)$/i;
-const ALLOWED_IMAGE_DIRS = ["apps/mobile/assets/placeholder/", "apps/mobile/assets/art/"];
+const ALLOWED_IMAGE_DIRS = ["apps/sensory-native/assets/placeholder/", "apps/sensory-native/assets/art/"];
 const legacy = new Set(
   readFileSync(new URL("./legacy-image-blobs.txt", import.meta.url), "utf8").split(/\s+/).filter(Boolean),
 );

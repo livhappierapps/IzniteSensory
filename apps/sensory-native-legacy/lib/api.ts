@@ -1,4 +1,4 @@
-import { normalizeApiOrigin } from "@workspace/media-utils";
+import { normalizeApiOrigin } from "@iznite-sensory/audio-core";
 
 // Expo replaces direct process.env.EXPO_PUBLIC_* accesses at bundle time.
 export function apiUrl(path: string): string {

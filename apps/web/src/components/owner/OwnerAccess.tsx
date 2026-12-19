@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { normalizeApiOrigin } from "@workspace/media-utils";
+import { normalizeApiOrigin } from "@iznite-sensory/audio-core";
 import { KeyRound, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

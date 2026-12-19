@@ -1,9 +1,9 @@
-import { normalizeApiOrigin } from "@workspace/media-utils";
+import { normalizeApiOrigin } from "@iznite-sensory/audio-core";
 import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { setBaseUrl } from "@workspace/api-client-react";
+import { setBaseUrl } from "@iznite-sensory/api-client-react";
 import "./index.css";
 
 // Point the generated API client at the external API host when deployed to

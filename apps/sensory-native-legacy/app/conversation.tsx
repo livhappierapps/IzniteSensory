@@ -19,7 +19,7 @@ import {
   audioExtension,
   concatPcmBase64,
   wavBase64ToPcmBase64,
-} from "@workspace/media-utils";
+} from "@iznite-sensory/audio-core";
 import { apiUrl, socketUrl } from "@/lib/api";
 import { Audio } from "expo-av";
 // SDK 54's expo-file-system moved readAsStringAsync/deleteAsync to the

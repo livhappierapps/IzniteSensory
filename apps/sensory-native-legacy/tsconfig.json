@@ -4,16 +4,20 @@
     "baseUrl": ".",
     "strict": true,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
   "references": [
     {
-      "path": "../../lib/api-client-react"
-    },
-    {
-      "path": "../../lib/media-utils"
+      "path": "../../packages/audio-core"
     }
   ]
 }

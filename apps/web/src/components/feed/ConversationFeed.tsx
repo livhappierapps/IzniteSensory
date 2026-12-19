@@ -4,7 +4,7 @@ import {
   bytesToBase64,
   concatPcmBase64,
   normalizeApiOrigin,
-} from "@workspace/media-utils";
+} from "@iznite-sensory/audio-core";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";

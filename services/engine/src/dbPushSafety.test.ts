@@ -3,11 +3,11 @@ import path from "path";
 import { describe, expect, it, vi } from "vitest";
 import { getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
-import * as schema from "@workspace/db/schema";
+import * as schema from "@iznite-sensory/db/schema";
 
-// Render's build runs `pnpm --filter @workspace/db run push-force`.
+// Render's build runs `pnpm --filter @iznite-sensory/db run push-force`.
 // Guard against it ever auto-approving data loss or touching foreign tables.
-const dbDir = path.resolve(__dirname, "../../../lib/db");
+const dbDir = path.resolve(__dirname, "../../../packages/db");
 
 describe("Render DB push safety", () => {
   it("never passes --force to drizzle-kit push", () => {
