@@ -1,0 +1,29 @@
+// Cloudflare Worker for the AIs & Ears token server (Workers FREE plan).
+// account_id is intentionally NOT committed: `wrangler login` picks the account.
+// Secrets (never in this file): `wrangler secret put XAI_API_KEY`.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "ais-and-ears-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // Comma-separated browser origins allowed by CORS. Native apps send no Origin and are unaffected.
+    "ALLOWED_ORIGINS": "",
+    // JWKS URL of the auth provider (Clerk or Supabase). Empty = no JWT auth configured.
+    "AUTH_JWKS_URL": "",
+    // Optional JWT claim checks.
+    "AUTH_ISSUER": "",
+    "AUTH_AUDIENCE": "",
+    // Lifetime of minted xAI client secrets, seconds (xAI allows up to 3600).
+    "TOKEN_TTL_SECONDS": "300",
+    // NEVER "true" in production: lets unauthenticated callers mint tokens (dev only).
+    "DEV_ALLOW_ANON": "false"
+  },
+  // Per-IP rate limit for POST /v1/realtime/token (Workers Rate Limiting binding).
+  // Approximate and per Cloudflare location; period must be 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "TOKEN_RATE_LIMITER", "namespace_id": "4201", "simple": { "limit": 10, "period": 60 } }
+  ]
+}

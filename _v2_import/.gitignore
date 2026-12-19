@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.expo/
+.env
+.env.*
+!.env.example
+*.log
+apps/mobile/ios/
+apps/mobile/android/
+*.tsbuildinfo
+.DS_Store
+.dev.vars
+.wrangler/

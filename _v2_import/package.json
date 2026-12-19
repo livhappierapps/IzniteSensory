@@ -1,0 +1,16 @@
+{
+  "name": "ais-and-ears-v2",
+  "private": true,
+  "packageManager": "pnpm@10.34.6",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint": "pnpm -r --if-present run lint",
+    "test": "pnpm -r --if-present run test",
+    "check:clean": "node scripts/check-clean.mjs",
+    "verify": "pnpm check:clean && pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}
