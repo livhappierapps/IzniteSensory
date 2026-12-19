@@ -1,0 +1,38 @@
+# Names only — never commit values. Copy to .env for local dev.
+
+# --- Token server: Cloudflare Worker (apps/worker) — PRIMARY ---
+# Local dev: copy these to apps/worker/.dev.vars (gitignored). Production: XAI_API_KEY via
+# `wrangler secret put XAI_API_KEY`; the rest are plain vars in apps/worker/wrangler.jsonc.
+# XAI_API_KEY=            (shared with the API below)
+# AUTH_JWKS_URL=          (shared with the API below)
+# ALLOWED_ORIGINS=        (shared with the API below)
+AUTH_ISSUER=
+AUTH_AUDIENCE=
+# Seconds an xAI client secret lives (10–3600, default 300)
+TOKEN_TTL_SECONDS=
+# Dev only: "true" lets callers mint tokens without a JWT when AUTH_JWKS_URL is empty. Never in prod.
+DEV_ALLOW_ANON=
+
+# --- API (apps/api, Fastify; optional, later phases) ---
+PORT=
+HOST=
+LOG_LEVEL=
+# xAI key: server-side only. Used from Phase 1 to mint short-lived realtime tokens.
+XAI_API_KEY=
+# Postgres (Neon) — Phase 1
+DATABASE_URL=
+# Auth provider JWKS URL (Clerk/Supabase) — Phase 1. When set, bearer JWTs are required.
+AUTH_JWKS_URL=
+# Comma-separated browser origins allowed by CORS (native apps send no Origin)
+ALLOWED_ORIGINS=
+
+# --- Payments (Phase 6) ---
+REVENUECAT_SECRET_KEY=
+WHOP_API_KEY=
+WHOP_WEBHOOK_SECRET=
+
+# --- Mobile (apps/mobile, public at build time) ---
+# Token server base URL, e.g. https://ais-and-ears-api.<subdomain>.workers.dev
+EXPO_PUBLIC_API_URL=
+EXPO_PUBLIC_REVENUECAT_IOS_KEY=
+EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=

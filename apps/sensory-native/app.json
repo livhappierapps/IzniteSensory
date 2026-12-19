@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "AIs & Ears",
+    "slug": "ais-and-ears",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "aisandears",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/placeholder/icon.png",
+    "backgroundColor": "#07060D",
+    "ios": {
+      "bundleIdentifier": "com.livhappierapps.aisandears",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.livhappierapps.aisandears",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/placeholder/adaptive-foreground.png",
+        "backgroundColor": "#07060D"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/placeholder/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#07060D"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "livhappierapps"
+  }
+}

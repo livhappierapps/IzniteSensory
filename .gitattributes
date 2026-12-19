@@ -1,2 +1,0 @@
-ais-and-ears-source.zip filter=lfs diff=lfs merge=lfs -text
-artifacts/ais-and-ears/public/aisandears.apk filter=lfs diff=lfs merge=lfs -text

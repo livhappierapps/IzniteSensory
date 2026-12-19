@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.v2.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": [
+    "src"
+  ]
+}
