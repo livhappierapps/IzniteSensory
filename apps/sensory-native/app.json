@@ -12,7 +12,8 @@
       "bundleIdentifier": "com.livhappierapps.aisandears",
       "supportsTablet": false,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMicrophoneUsageDescription": "Microphone access is needed for live raw audio capture in Iznite Sensory."
       }
     },
     "android": {
@@ -20,7 +21,10 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/placeholder/adaptive-foreground.png",
         "backgroundColor": "#07060D"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -32,6 +36,15 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#07060D"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Microphone access is needed for live raw audio capture in Iznite Sensory.",
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
         }
       ]
     ],

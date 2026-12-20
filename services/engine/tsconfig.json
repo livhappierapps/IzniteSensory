@@ -19,6 +19,9 @@
     },
     {
       "path": "../../packages/audio-core"
+    },
+    {
+      "path": "../../packages/capture"
     }
   ]
 }

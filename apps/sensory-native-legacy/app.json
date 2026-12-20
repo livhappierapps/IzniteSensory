@@ -14,7 +14,7 @@
       "backgroundColor": "#121f30"
     },
     "ios": {
-      "bundleIdentifier": "com.livhappierapps.aisandears",
+      "bundleIdentifier": "com.livhappierapps.aisandears.legacy",
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
@@ -27,7 +27,7 @@
       }
     },
     "android": {
-      "package": "com.livhappierapps.aisandears",
+      "package": "com.livhappierapps.aisandears.legacy",
       "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
