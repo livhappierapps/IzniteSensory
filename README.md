@@ -26,7 +26,7 @@ packages/
   api-zod/                 Generated Zod schemas
   api-client-react/        Generated React Query client (used by apps/web)
   capture/                 Placeholder: shared raw capture interface
-  music-analysis/          Placeholder: Leo music analysis extraction
+  music-analysis/          FFmpeg audio feature extraction, spectrograms, and downsampling
   call-quality/            Placeholder: call-quality debugging
   middleman-contract/      Placeholder: Middleman HTTP/WS contract boundary
 
@@ -45,6 +45,12 @@ docs/
 
 - **Bundle ID conflict:** Both `apps/sensory-native/app.json` and `apps/sensory-native-legacy/app.json` currently declare `com.livhappierapps.aisandears`. Both identities were left unchanged during migration; decide which app is canonical before the next store build.
 - **Legacy app icon:** `apps/sensory-native-legacy/app.json` references `./assets/images/icon.png`, which was removed prior to migration and needs new art before native EAS builds.
+
+## Hearing pipeline (audio features + Gemini ears)
+
+The engine exposes session-protected hearing endpoints (`POST /api/hearing/:sessionId`, `GET /api/hearing/:sessionId`, and `GET /api/hearing/:sessionId/spectrogram`) that run `@iznite-sensory/music-analysis` on a finalized capture WAV and optionally send a downsampled clip to Gemini (`gemini-3.8-flash` by default, overrideable via `GEMINI_MODEL`, configured via `GEMINI_API_KEY`) for non-transcript acoustic description. If `GEMINI_API_KEY` is unset or the Gemini call fails, the saved hearing packet still includes the ffmpeg features and spectrogram path along with an `error` field.
+
+> **Privacy notice:** Google's Gemini API free tier may use the data it receives to improve Google's products. Do not send sensitive or private audio through the free tier.
 
 ## Common commands
 

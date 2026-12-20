@@ -1,6 +1,7 @@
 import { createServer } from "http";
 import app from "./app";
 import { logger } from "./lib/logger";
+import { runHearingPipeline } from "./lib/hearingPipeline";
 import { attachGrokRealtimeProxy } from "./websocket/grokRealtime";
 import {
   CAPTURE_STREAM_PATH,
@@ -15,7 +16,17 @@ if (Number.isNaN(port) || port <= 0) throw new Error(`Invalid PORT value: "${raw
 
 const httpServer = createServer(app);
 attachGrokRealtimeProxy(httpServer, { destroyUnknownPaths: false });
-attachCaptureStreamServer(httpServer, { destroyUnknownPaths: false });
+attachCaptureStreamServer(httpServer, {
+  destroyUnknownPaths: false,
+  onSessionFinalized:
+    process.env.AUTO_HEAR_ON_CAPTURE === "true"
+      ? ({ sessionId }) => {
+          void runHearingPipeline(sessionId).catch((err) => {
+            logger.error({ err, sessionId }, "Auto-hearing pipeline failed");
+          });
+        }
+      : undefined,
+});
 
 // Cleanly reject any WebSocket upgrade on unknown paths.
 httpServer.on("upgrade", (req, socket) => {
