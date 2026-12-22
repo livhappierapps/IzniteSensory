@@ -137,6 +137,7 @@ describe("hearing routes and pipeline (mocked Gemini, no network)", () => {
     expect(packet.gemini).toEqual({
       model: "gemini-3.8-flash",
       description: "A steady synthetic sine tone with no speech or percussion.",
+      attempts: 1,
     });
     expect(packet.error).toBeUndefined();
     expect(packet.spectrogramPath).toBe(path.join(tmpDir, `${sessionId}.spectrogram.png`));
@@ -172,17 +173,17 @@ describe("hearing routes and pipeline (mocked Gemini, no network)", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it("returns features + spectrogram + error on Gemini failure with zero retries", async () => {
+  it("retries a 429 once on the backup model, then returns features + error if it fails too", async () => {
     const sessionId = "sess_gemini_429";
     await fs.writeFile(path.join(tmpDir, `${sessionId}.wav`), createTestToneWav());
     vi.stubEnv("GEMINI_API_KEY", "test-mock-key");
 
-    mockFetch.mockResolvedValueOnce(
+    const quota = () =>
       new Response(
         JSON.stringify({ error: { code: 429, message: "Quota exceeded" } }),
         { status: 429, headers: { "Content-Type": "application/json" } },
-      ),
-    );
+      );
+    mockFetch.mockResolvedValueOnce(quota()).mockResolvedValueOnce(quota());
 
     const postRes = await fetch(`${base}/api/hearing/${sessionId}`, { method: "POST" });
     expect(postRes.status).toBe(200);
@@ -191,7 +192,8 @@ describe("hearing routes and pipeline (mocked Gemini, no network)", () => {
     expect(packet.features.durationSeconds).toBeCloseTo(2, 1);
     expect(packet.gemini).toBeNull();
     expect(packet.error).toContain("429");
-    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(String(mockFetch.mock.calls[1][0])).toContain("/models/gemini-3.7-flash:");
   });
 
   it("enforces audio payload size cap before calling Gemini", async () => {

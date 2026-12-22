@@ -91,7 +91,7 @@ Set these in the shell or on the host. Never commit their values. `services/engi
 | Name | Used for |
 | --- | --- |
 | `GEMINI_API_KEY` | Turns on Gemini ears |
-| `GEMINI_MODEL` | Changes the Gemini model (default `gemini-3.8-flash`) |
+| `GEMINI_MODEL` | Changes the Gemini model, or a primary and a backup as `primary,backup`. If the first try fails with a timeout or a temporary error, Gemini ears retries once, on the backup if one is set. Defaults: `gemini-3.8-flash`, with `gemini-3.7-flash` as the backup |
 | `CAPTURE_OUTPUT_DIR` | Where recordings and hearing packets are saved (default: `iznite-capture` in the system temp folder) |
 | `AUTO_HEAR_ON_CAPTURE` | Set to `true` to analyze each recording when it ends |
 | `DATABASE_URL` | Postgres for sessions; without it they are kept in memory |
