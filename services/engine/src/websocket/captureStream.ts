@@ -44,6 +44,13 @@ export interface CaptureStreamOptions {
   maxSessionBytes?: number;
   /** Whether to destroy upgrade sockets for non-matching paths. Default: true. */
   destroyUnknownPaths?: boolean;
+  /** Optional hook invoked after a non-empty capture session WAV is finalized. */
+  onSessionFinalized?: (info: {
+    sessionId: string;
+    wavFilePath: string;
+    durationSeconds: number;
+    sampleRate: number;
+  }) => void | Promise<void>;
 }
 
 interface ActiveCaptureSession {
@@ -158,6 +165,19 @@ export function attachCaptureStreamServer(
           durationSeconds: Number(durationSeconds.toFixed(3)),
           sampleRate: current.sampleRate,
         });
+      }
+
+      if (options.onSessionFinalized && current.receivedBytes > 0) {
+        try {
+          await options.onSessionFinalized({
+            sessionId: current.sessionId,
+            wavFilePath: current.wavFilePath,
+            durationSeconds: Number(durationSeconds.toFixed(3)),
+            sampleRate: current.sampleRate,
+          });
+        } catch (err) {
+          logger.error({ err, sessionId: current.sessionId }, "onSessionFinalized hook failed");
+        }
       }
     };
 
