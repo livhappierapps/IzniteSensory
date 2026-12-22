@@ -108,7 +108,8 @@ describe("hearing routes and pipeline (mocked Gemini, no network)", () => {
 
   it("builds, persists, and retrieves a full hearing packet with mocked Gemini", async () => {
     const sessionId = "sess_ok_01";
-    await fs.writeFile(path.join(tmpDir, `${sessionId}.wav`), createTestToneWav());
+    // Named exactly as the capture stream writes it (capture-<sessionId>.wav)
+    await fs.writeFile(path.join(tmpDir, `capture-${sessionId}.wav`), createTestToneWav());
     vi.stubEnv("GEMINI_API_KEY", "test-mock-key");
 
     mockFetch.mockResolvedValueOnce(

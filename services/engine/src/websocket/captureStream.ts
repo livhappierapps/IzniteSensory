@@ -32,6 +32,7 @@ import {
   type CaptureServerMessage,
 } from "@iznite-sensory/capture";
 import { logger } from "../lib/logger";
+import { captureWavFileName } from "../lib/captureFiles";
 
 export const CAPTURE_STREAM_PATH = "/api/capture-stream";
 const SESSION_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -225,7 +226,7 @@ export function attachCaptureStreamServer(
         }
 
         await fs.mkdir(outputDir, { recursive: true });
-        const wavFileName = `capture-${sessionId}.wav`;
+        const wavFileName = captureWavFileName(sessionId);
         const wavFilePath = path.join(outputDir, wavFileName);
         const fileHandle = await fs.open(wavFilePath, "w+", 0o600);
         const placeholderHeader = encodeWavHeader(0, sampleRate, 1, 16);
