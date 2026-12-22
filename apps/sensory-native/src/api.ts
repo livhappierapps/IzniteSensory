@@ -1,9 +1,22 @@
 // API base URL comes from EXPO_PUBLIC_API_URL (inlined at build time by Expo).
-// Set per build profile in eas.json, or in apps/mobile/.env for `expo start`.
-// Default for local dev: the Worker under `wrangler dev` (port 8787).
-const DEFAULT_DEV_URL = "http://localhost:8787";
+// Set per build profile in eas.json, or in apps/sensory-native/.env for expo start.
+const DEFAULT_DEV_URL = "http://localhost:3000";
 
 export const API_URL: string = (process.env.EXPO_PUBLIC_API_URL || DEFAULT_DEV_URL).replace(/\/+$/, "");
+
+/**
+ * Derive the WebSocket URL for the raw PCM16 capture endpoint (/api/capture-stream).
+ * Override directly with EXPO_PUBLIC_CAPTURE_WS_URL if the engine runs on another host.
+ */
+export function getCaptureWsUrl(baseUrl = API_URL): string {
+  const override = process.env.EXPO_PUBLIC_CAPTURE_WS_URL?.trim();
+  if (override) return override;
+  const wsBase = baseUrl
+    .replace(/^https:\/\//i, "wss://")
+    .replace(/^http:\/\//i, "ws://")
+    .replace(/\/+$/, "");
+  return wsBase + "/api/capture-stream";
+}
 
 export interface RealtimeToken {
   token: string;
@@ -11,25 +24,23 @@ export interface RealtimeToken {
   expiresAt: number;
   expiresAtIso: string;
   model: string;
-  /** e.g. wss://api.x.ai/v1/realtime?model=grok-voice-3.0 — connect with `Authorization: Bearer <token>`. */
   realtimeUrl: string;
 }
 
 export async function healthz(): Promise<boolean> {
   try {
-    const res = await fetch(`${API_URL}/healthz`);
+    const res = await fetch(API_URL + "/api/healthz");
     return res.ok;
   } catch {
     return false;
   }
 }
 
-/** Mint a short-lived xAI realtime token. `authToken` is the signed-in user's JWT (Clerk/Supabase). */
 export async function fetchRealtimeToken(authToken?: string): Promise<RealtimeToken> {
-  const res = await fetch(`${API_URL}/v1/realtime/token`, {
+  const res = await fetch(API_URL + "/v1/realtime/token", {
     method: "POST",
-    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+    headers: authToken ? { Authorization: "Bearer " + authToken } : {},
   });
-  if (!res.ok) throw new Error(`token request failed: ${res.status}`);
+  if (!res.ok) throw new Error("token request failed: " + res.status);
   return (await res.json()) as RealtimeToken;
 }

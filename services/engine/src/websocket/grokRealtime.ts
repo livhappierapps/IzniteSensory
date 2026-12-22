@@ -88,17 +88,20 @@ export function sendErrorAndClose(
   ws.close(closeCode, error.message.slice(0, 120));
 }
 
-export function attachGrokRealtimeProxy(server: Server) {
+export function attachGrokRealtimeProxy(
+  server: Server,
+  options: { destroyUnknownPaths?: boolean } = {},
+) {
+  const { destroyUnknownPaths = true } = options;
   // noServer: true means we handle the HTTP→WS upgrade ourselves (below),
   // which lets us share the same HTTP server with Express routes.
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1_048_576 });
 
   // Intercept HTTP upgrade requests and hand off only our path to this WSS.
-  // Any other upgrade path (e.g. Vite HMR) gets its socket destroyed cleanly.
   server.on("upgrade", (req: IncomingMessage, socket, head) => {
     const pathname = req.url?.split("?")[0];
     if (pathname !== "/api/grok-live") {
-      socket.destroy();
+      if (destroyUnknownPaths) socket.destroy();
       return;
     }
     wss.handleUpgrade(req, socket, head, (ws) => {

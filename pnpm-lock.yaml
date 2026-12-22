@@ -160,18 +160,27 @@ importers:
 
   apps/sensory-native:
     dependencies:
+      '@iznite-sensory/capture':
+        specifier: workspace:*
+        version: link:../../packages/capture
       '@iznite-sensory/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       expo:
         specifier: ~58.0.26
         version: 58.0.26(@babel/core@7.29.7)(@expo/metro-runtime@58.0.19)(expo-router@58.0.35)(react-dom@19.1.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-audio:
+        specifier: ~58.0.12
+        version: 58.0.12(expo-asset@58.0.21(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       expo-constants:
         specifier: ~58.0.16
         version: 58.0.16(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(typescript@6.0.3)
       expo-dev-client:
         specifier: ~58.0.21
         version: 58.0.23(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))
+      expo-file-system:
+        specifier: ~58.0.18
+        version: 58.0.18(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))
       expo-linking:
         specifier: ~58.0.17
         version: 58.0.17(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -562,6 +571,12 @@ importers:
 
   packages/audio-core: {}
 
+  packages/capture:
+    devDependencies:
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@25.9.13)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.49.0)(tsx@4.23.16)(yaml@2.9.0)
+
   packages/db:
     dependencies:
       drizzle-orm:
@@ -613,6 +628,9 @@ importers:
       '@iznite-sensory/audio-core':
         specifier: workspace:*
         version: link:../../packages/audio-core
+      '@iznite-sensory/capture':
+        specifier: workspace:*
+        version: link:../../packages/capture
       '@iznite-sensory/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -4801,6 +4819,14 @@ packages:
     resolution: {integrity: sha512-qaJmuTtswggXdBQfiUdpxrVGM7l+tH8iEDHwVDMuxyCF/kAau8sUGVuWrDKYNW4yAx7Z8ncgsT8s27pXjRH5GA==}
     peerDependencies:
       expo: '*'
+      react: '*'
+      react-native: '*'
+
+  expo-audio@58.0.12:
+    resolution: {integrity: sha512-PNVqGyxZET+hSQ/JfX29VPzdj+W5qo7zRSQabN4T/0+EmnnMvyPf5u6FbaGWQuerXKMvKIy7RwSc13ldaye1RA==}
+    peerDependencies:
+      expo: '*'
+      expo-asset: '*'
       react: '*'
       react-native: '*'
 
@@ -13351,7 +13377,7 @@ snapshots:
   drizzle-kit@0.31.11:
     dependencies:
       '@drizzle-team/brocli': 0.10.2
-      '@esbuild-kit/esm-loader': tsx@4.23.15
+      '@esbuild-kit/esm-loader': tsx@4.23.16
       esbuild: 0.28.1
       tsx: 4.23.15
 
@@ -13646,6 +13672,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
       - typescript
+
+  expo-audio@58.0.12(expo-asset@58.0.21(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      expo: 58.0.26(@babel/core@7.29.7)(@expo/metro-runtime@58.0.19)(expo-router@58.0.35)(react-dom@19.1.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-asset: 58.0.21(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      react: 19.3.0
+      react-native: 0.88.1(@types/react@19.3.4)(react@19.3.0)
 
   expo-av@16.0.8(expo@54.0.38)(react-native-web@0.21.4(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0):
     dependencies:
