@@ -12,6 +12,7 @@ import {
   describeAudioWithGemini,
   type GeminiDescription,
 } from "./geminiEars";
+import { captureWavFileNameCandidates } from "./captureFiles";
 
 export const HEARING_SESSION_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
 
@@ -56,7 +57,10 @@ export function resolveSessionArtifactPaths(sessionId: string, outputDir?: strin
   const dir = getCaptureOutputDir(outputDir);
   return {
     dir,
-    wavPath: path.join(dir, `${sessionId}.wav`),
+    wavPath: path.join(dir, captureWavFileNameCandidates(sessionId)[0]),
+    wavPathCandidates: captureWavFileNameCandidates(sessionId).map((name) =>
+      path.join(dir, name),
+    ),
     spectrogramPath: path.join(dir, `${sessionId}.spectrogram.png`),
     packetPath: path.join(dir, `${sessionId}.hearing.json`),
   };
@@ -71,14 +75,20 @@ export async function runHearingPipeline(
   sessionId: string,
   options: HearingPipelineOptions = {},
 ): Promise<HearingPacket> {
-  const { dir, wavPath, spectrogramPath, packetPath } = resolveSessionArtifactPaths(
-    sessionId,
-    options.outputDir,
-  );
+  const { dir, wavPathCandidates, spectrogramPath, packetPath } =
+    resolveSessionArtifactPaths(sessionId, options.outputDir);
 
-  try {
-    await fs.access(wavPath);
-  } catch {
+  let wavPath: string | undefined;
+  for (const candidate of wavPathCandidates) {
+    try {
+      await fs.access(candidate);
+      wavPath = candidate;
+      break;
+    } catch {
+      // try the next candidate name
+    }
+  }
+  if (!wavPath) {
     throw new CaptureNotFoundError(sessionId);
   }
 
