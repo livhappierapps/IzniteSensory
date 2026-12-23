@@ -13,6 +13,7 @@ import {
   type GeminiDescription,
 } from "./geminiEars";
 import { captureWavFileNameCandidates } from "./captureFiles";
+import { logger } from "./logger";
 import { captureWavPath, latestCaptureForSession } from "./captureStore";
 
 export const HEARING_SESSION_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -132,6 +133,10 @@ export async function runHearingPipeline(
     } finally {
       await fs.rm(tmpDownsampled, { force: true }).catch(() => {});
     }
+  }
+
+  if (apiKey && !gemini && error) {
+    logger.warn({ sessionId, err: error }, "Hearing description unavailable; returning features only");
   }
 
   const packet: HearingPacket = {

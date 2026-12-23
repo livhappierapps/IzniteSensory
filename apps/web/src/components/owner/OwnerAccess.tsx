@@ -90,6 +90,9 @@ export function OwnerAccess({ onSession }: { onSession: (s: OwnerSession) => voi
           Cancel
         </Button>
       </div>
+      {!code.trim() && !busy && (
+        <p className="text-xs text-muted-foreground">Enter your owner pass to connect.</p>
+      )}
     </form>
   );
 }
