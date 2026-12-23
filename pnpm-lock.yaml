@@ -192,7 +192,7 @@ importers:
         version: 58.0.17(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       expo-router:
         specifier: ~58.0.32
-        version: 58.0.35(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native-gesture-handler@2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+        version: 58.0.35(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native-gesture-handler@3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       expo-splash-screen:
         specifier: ~58.0.14
         version: 58.0.15(expo@58.0.26)(typescript@6.0.3)
@@ -205,6 +205,9 @@ importers:
       react-native:
         specifier: 0.88.1
         version: 0.88.1(@types/react@19.3.4)(react@19.3.0)
+      react-native-gesture-handler:
+        specifier: ~3.3.0
+        version: 3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-native-safe-area-context:
         specifier: ~5.11.1
         version: 5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -7097,6 +7100,12 @@ packages:
       react: '*'
       react-native: '*'
 
+  react-native-gesture-handler@3.3.0:
+    resolution: {integrity: sha512-ZCTlJ09nE3GPbm7J74lvwpxmx1TQ/7MDlHZNLARVYTN82k21mJUJ7BmI9eWjEi8eevHiAudI5O1Cpnt0rJfoJA==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+
   react-native-is-edge-to-edge@1.3.1:
     resolution: {integrity: sha512-NIXU/iT5+ORyCc7p0z2nnlkouYKX425vuU1OEm6bMMtWWR9yvb+Xg5AZmImTKoF9abxCPqrKC3rOZsKzUYgYZA==}
     peerDependencies:
@@ -9246,7 +9255,7 @@ snapshots:
       wrap-ansi: 7.0.0
       ws: 8.21.0
     optionalDependencies:
-      expo-router: 58.0.35(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native-gesture-handler@2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      expo-router: 58.0.35(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native-gesture-handler@3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-native: 0.88.1(@types/react@19.3.4)(react@19.3.0)
     transitivePeerDependencies:
       - '@expo/metro-runtime'
@@ -10074,7 +10083,7 @@ snapshots:
       react: 19.3.0
     optionalDependencies:
       '@expo/metro-runtime': 58.0.19(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
-      expo-router: 58.0.35(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native-gesture-handler@2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      expo-router: 58.0.35(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native-gesture-handler@3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-dom: 19.1.0(react@19.3.0)
     transitivePeerDependencies:
       - supports-color
@@ -13862,7 +13871,7 @@ snapshots:
       '@expo/modules-macros-win32-arm64': 0.33.0
       '@expo/modules-macros-win32-x64': 0.33.0
 
-  expo-router@58.0.35(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native-gesture-handler@2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
+  expo-router@58.0.35(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native-gesture-handler@3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
     dependencies:
       '@expo/log-box': 58.0.16(expo@58.0.26)(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       '@expo/metro-runtime': 58.0.19(expo@58.0.26)(react-dom@19.1.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -13882,7 +13891,7 @@ snapshots:
       react-fast-compare: 3.2.2
       react-is: 19.2.7
       react-native: 0.88.1(@types/react@19.3.4)(react@19.3.0)
-      react-native-drawer-layout: 4.2.14(react-native-gesture-handler@2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-drawer-layout: 4.2.14(react-native-gesture-handler@3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-native-safe-area-context: 5.11.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-native-screens: 4.30.1(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       server-only: 0.0.1
@@ -13890,7 +13899,7 @@ snapshots:
       standard-navigation: 0.0.5
     optionalDependencies:
       react-dom: 19.1.0(react@19.3.0)
-      react-native-gesture-handler: 2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-gesture-handler: 3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-native-web: 0.21.4(react-dom@19.1.0(react@19.3.0))(react@19.3.0)
     transitivePeerDependencies:
       - '@types/react'
@@ -16576,11 +16585,11 @@ snapshots:
 
   react-is@19.2.7: {}
 
-  react-native-drawer-layout@4.2.14(react-native-gesture-handler@2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
+  react-native-drawer-layout@4.2.14(react-native-gesture-handler@3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
     dependencies:
       react: 19.3.0
       react-native: 0.88.1(@types/react@19.3.4)(react@19.3.0)
-      react-native-gesture-handler: 2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-gesture-handler: 3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       use-latest-callback: 0.2.6(react@19.3.0)
 
   react-native-gesture-handler@2.28.0(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0):
@@ -16591,10 +16600,9 @@ snapshots:
       react: 19.1.0
       react-native: 0.81.5(@babel/core@7.29.7)(@types/react@19.1.17)(react@19.1.0)
 
-  react-native-gesture-handler@2.28.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
+  react-native-gesture-handler@3.3.0(react-native@0.88.1(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
     dependencies:
-      '@egjs/hammerjs': 2.0.17
-      hoist-non-react-statics: 3.3.2
+      '@types/react-test-renderer': 19.1.0
       invariant: 2.2.4
       react: 19.3.0
       react-native: 0.88.1(@types/react@19.3.4)(react@19.3.0)

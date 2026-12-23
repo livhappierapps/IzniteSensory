@@ -51,15 +51,20 @@ const SESSION_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export async function signIn(credential: string): Promise<string> {
   const code = credential.trim();
   if (SESSION_ID.test(code)) return code;
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 90_000);
   let res: Response;
   try {
     res = await fetch(API_URL + "/api/owner-pass", {
+      signal: abort.signal,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code }),
     });
   } catch {
-    throw new Error("Could not reach the engine. Check your connection.");
+    throw new Error("Could not reach the engine. Check your connection and try again.");
+  } finally {
+    clearTimeout(timer);
   }
   const body = (await res.json().catch(() => ({}))) as { sessionId?: string; error?: string };
   if (!res.ok || !body.sessionId) {

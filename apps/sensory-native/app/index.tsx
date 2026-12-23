@@ -27,10 +27,9 @@ import {
 } from "@iznite-sensory/capture";
 import { colors, radius, space } from "@iznite-sensory/theme";
 import { API_URL, getCaptureWsUrl, signIn } from "../src/api";
+import { captureButton, saveButton, signInButton, type TransportMode } from "../src/buttons";
 import { CaptureClient, type CaptureOutcome } from "../src/captureClient";
 import { MoreApps } from "../src/MoreApps";
-
-type TransportMode = "idle" | "connecting" | "streaming" | "saving" | "local-fallback";
 
 const SESSION_ERRORS = new Set(["session_required", "invalid_session", "session_expired"]);
 
@@ -60,6 +59,7 @@ export default function CaptureScreen() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [credential, setCredential] = useState("");
   const [signingIn, setSigningIn] = useState(false);
+  const [savingLocal, setSavingLocal] = useState(false);
   const [captureId, setCaptureId] = useState<string | null>(null);
   const [listeners, setListeners] = useState(0);
   const [transport, setTransport] = useState<TransportMode>("idle");
@@ -76,7 +76,7 @@ export default function CaptureScreen() {
   const isCapturingRef = useRef(false);
   const controllerRef = useRef<CaptureController | null>(null);
 
-  const { stream, isStreaming } = useAudioStream({
+  const { stream } = useAudioStream({
     sampleRate: DEFAULT_SAMPLE_RATE,
     channels: 1,
     encoding: "int16",
@@ -195,6 +195,8 @@ export default function CaptureScreen() {
   const startCapture = useCallback(async () => {
     if (busyRef.current || !sessionId) return;
     busyRef.current = true;
+    setTransport("starting");
+    setStatusNote("Starting…");
     setSavedWavUri(null);
     setCaptureId(null);
     setFramesSent(0);
@@ -207,7 +209,9 @@ export default function CaptureScreen() {
       // Ask first: the permission dialog takes the app out of the foreground,
       // which would otherwise count as leaving the app and stop the capture.
       if ((await controller?.ensurePermission()) !== "granted") {
-        throw new Error("Microphone permission is needed to capture.");
+        throw new Error(
+          "Microphone access is off, so nothing was captured. Allow it for Iznite Sensory in your phone's Settings, then try again.",
+        );
       }
       setTransport("connecting");
       setStatusNote("Connecting. A sleeping engine can take a minute; audio is kept meanwhile.");
@@ -237,6 +241,8 @@ export default function CaptureScreen() {
       clientRef.current = client;
       isCapturingRef.current = true;
       await controller?.start();
+      // Stop was pressed while the microphone was still opening.
+      if (!isCapturingRef.current) await controller?.stop();
     } catch (err) {
       isCapturingRef.current = false;
       const client = clientRef.current;
@@ -244,11 +250,32 @@ export default function CaptureScreen() {
       void client?.finish(0);
       busyRef.current = false;
       setTransport("idle");
-      setStatusNote(err instanceof Error ? err.message : "Failed to start capture.");
+      setStatusNote(
+        `Couldn't start: ${err instanceof Error ? err.message : "the microphone did not open."}`,
+      );
     }
   }, [sessionId, stopCapture]);
 
+  const saveBuffered = useCallback(async () => {
+    setSavingLocal(true);
+    try {
+      setStatusNote(
+        (await saveLocalWav())
+          ? "Saved the last 30 seconds in this app's storage on this phone."
+          : "There was no audio to save.",
+      );
+    } catch (err) {
+      setStatusNote(`Couldn't save: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setSavingLocal(false);
+    }
+  }, [saveLocalWav]);
+
   const submitCredential = useCallback(async () => {
+    if (!credential.trim()) {
+      setStatusNote("Enter your owner pass or session ID first.");
+      return;
+    }
     setSigningIn(true);
     setStatusNote("Signing in. A sleeping engine can take a minute.");
     try {
@@ -278,8 +305,10 @@ export default function CaptureScreen() {
   }, [stopCapture]);
 
   const vuPercent = Math.round(levels.vu * 100);
-  const saving = transport === "saving";
-  const capturing = !saving && (isStreaming || transport !== "idle");
+  const main = captureButton(transport, sessionId !== null);
+  const save = saveButton(transport, bufferedSec, savingLocal);
+  const login = signInButton(credential, signingIn);
+  const capturing = !main.disabled && transport !== "idle";
 
   return (
     <ScrollView contentContainerStyle={styles.root}>
@@ -307,6 +336,13 @@ export default function CaptureScreen() {
         only while this screen is open.
       </Text>
 
+      <View style={styles.card}>
+        <Text style={styles.label}>Status</Text>
+        <Text style={styles.statusText}>{statusNote}</Text>
+        {captureId ? <Text style={styles.uriText}>Capture ID: {captureId}</Text> : null}
+        {savedWavUri ? <Text style={styles.uriText}>{savedWavUri}</Text> : null}
+      </View>
+
       {sessionId ? null : (
         <View style={styles.card}>
           <Text style={styles.label}>Owner pass or session ID</Text>
@@ -323,12 +359,13 @@ export default function CaptureScreen() {
             onSubmitEditing={() => void submitCredential()}
           />
           <Pressable
-            style={[styles.secondaryBtn, (signingIn || !credential.trim()) && styles.btnDisabled]}
-            disabled={signingIn || !credential.trim()}
+            style={[styles.secondaryBtn, login.disabled && styles.btnDisabled]}
+            disabled={login.disabled}
             onPress={() => void submitCredential()}
           >
-            <Text style={styles.secondaryBtnText}>{signingIn ? "Signing in…" : "Sign in"}</Text>
+            <Text style={styles.secondaryBtnText}>{login.label}</Text>
           </Pressable>
+          {login.hint ? <Text style={styles.stat}>{login.hint}</Text> : null}
           <Text style={styles.stat}>Engine: {API_URL}</Text>
         </View>
       )}
@@ -360,37 +397,23 @@ export default function CaptureScreen() {
         style={[
           styles.primaryBtn,
           capturing ? styles.stopBtn : styles.startBtn,
-          (saving || !sessionId) && styles.btnDisabled,
+          main.disabled && styles.btnDisabled,
         ]}
-        disabled={saving || !sessionId}
+        disabled={main.disabled}
         onPress={() => void (capturing ? stopCapture() : startCapture())}
       >
-        <Text style={styles.primaryBtnText}>
-          {saving ? "Saving…" : capturing ? "Stop Capture" : "Start Live Capture"}
-        </Text>
+        <Text style={styles.primaryBtnText}>{main.label}</Text>
       </Pressable>
+      {main.hint ? <Text style={styles.stat}>{main.hint}</Text> : null}
 
       <Pressable
-        style={[styles.secondaryBtn, (capturing || bufferedSec === 0) && styles.btnDisabled]}
-        disabled={capturing || bufferedSec === 0}
-        onPress={async () => {
-          try {
-            const uri = await saveLocalWav();
-            if (uri) setStatusNote(`Saved local WAV: ${uri}`);
-          } catch (err) {
-            setStatusNote(`WAV save failed: ${err instanceof Error ? err.message : String(err)}`);
-          }
-        }}
+        style={[styles.secondaryBtn, save.disabled && styles.btnDisabled]}
+        disabled={save.disabled}
+        onPress={() => void saveBuffered()}
       >
-        <Text style={styles.secondaryBtnText}>Save Buffered Audio as Local WAV</Text>
+        <Text style={styles.secondaryBtnText}>{save.label}</Text>
       </Pressable>
-
-      <View style={styles.card}>
-        <Text style={styles.label}>Status</Text>
-        <Text style={styles.statusText}>{statusNote}</Text>
-        {captureId ? <Text style={styles.uriText}>Capture ID: {captureId}</Text> : null}
-        {savedWavUri ? <Text style={styles.uriText}>{savedWavUri}</Text> : null}
-      </View>
+      {save.hint ? <Text style={styles.stat}>{save.hint}</Text> : null}
 
       <MoreApps />
     </ScrollView>
