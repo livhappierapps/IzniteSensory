@@ -22,4 +22,4 @@ Each WebSocket binary frame carries a 16-byte little-endian header followed by r
 | 14 | 2 | `flags` (uint16, reserved = 0) |
 | 16 | N | Raw PCM16 little-endian bytes (even, > 0) |
 
-Control frames (`capture.start`, `capture.stop`) and server responses (`capture.started`, `capture.ack`, `capture.finalized`, `capture.error`) are JSON text messages.
+Control frames (`capture.start`, `capture.stop`) and server responses (`capture.started`, `capture.ack`, `capture.listeners`, `capture.finalized`, `capture.error`) are JSON text messages. `capture.start` needs a valid `sessionId`.

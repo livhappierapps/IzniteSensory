@@ -110,6 +110,11 @@ export function attachGrokRealtimeProxy(
   });
 
   wss.on("connection", async (clientWs: WebSocket, req: IncomingMessage) => {
+    // Must come first: an unhandled socket error would end the process.
+    clientWs.on("error", (err) => {
+      logger.warn({ err: err.message }, "Client WS error");
+    });
+
     // Capture frames that arrive while we validate the session (async DB
     // lookup) — without this the client's first session.update is lost.
     let bufferedBytes = 0;
@@ -129,7 +134,14 @@ export function attachGrokRealtimeProxy(
     };
     clientWs.on("message", captureEarly);
 
-    const url = new URL(req.url ?? "/", `http://${req.headers.host}`);
+    let url: URL;
+    try {
+      // Fixed base: the Host header is client-controlled and may not parse.
+      url = new URL(req.url ?? "/", "http://localhost");
+    } catch {
+      clientWs.close(1008, "Invalid URL");
+      return;
+    }
     const sessionId = url.searchParams.get("sessionId");
 
     // BYOK: client may pass their own xAI API key as a query param.
@@ -489,8 +501,7 @@ export function attachGrokRealtimeProxy(
         if (xaiWs.readyState < WebSocket.CLOSING) xaiWs.close();
       });
 
-      clientWs.on("error", (err) => {
-        logger.error({ err, sessionId }, "Client WS error");
+      clientWs.on("error", () => {
         if (xaiWs.readyState < WebSocket.CLOSING) xaiWs.close();
       });
     } catch (err: any) {

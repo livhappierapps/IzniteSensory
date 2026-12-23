@@ -44,3 +44,26 @@ export async function fetchRealtimeToken(authToken?: string): Promise<RealtimeTo
   if (!res.ok) throw new Error("token request failed: " + res.status);
   return (await res.json()) as RealtimeToken;
 }
+
+const SESSION_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Trade the owner pass for a session ID. A session ID is accepted as it is. */
+export async function signIn(credential: string): Promise<string> {
+  const code = credential.trim();
+  if (SESSION_ID.test(code)) return code;
+  let res: Response;
+  try {
+    res = await fetch(API_URL + "/api/owner-pass", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+  } catch {
+    throw new Error("Could not reach the engine. Check your connection.");
+  }
+  const body = (await res.json().catch(() => ({}))) as { sessionId?: string; error?: string };
+  if (!res.ok || !body.sessionId) {
+    throw new Error(body.error ?? `Sign-in failed (${res.status})`);
+  }
+  return body.sessionId;
+}

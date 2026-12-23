@@ -1,10 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { WebSocket } from "ws";
+import { storage } from "../storage";
+import { captureHub, listCaptureRecords } from "../lib/captureStore";
 import {
   WAV_HEADER_BYTES,
   encodePcmFrame,
@@ -50,6 +52,9 @@ describe("captureStream WebSocket endpoint", () => {
   let tmpDir: string;
 
   beforeAll(async () => {
+    for (const id of ["test-session-1", "test-session-2"]) {
+      await storage.createSession({ id, stripeSessionId: "owner_comp_" + id, tier: "full-monthly" });
+    }
     tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "iznite-capture-test-"));
     server = createServer();
     attachCaptureStreamServer(server, { outputDir: tmpDir });
@@ -60,6 +65,7 @@ describe("captureStream WebSocket endpoint", () => {
 
   afterAll(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
+    await vi.waitFor(() => expect(captureHub.active.size).toBe(0));
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
 
@@ -80,6 +86,8 @@ describe("captureStream WebSocket endpoint", () => {
     expect(started).toEqual({
       type: "capture.started",
       sessionId: "test-session-1",
+      captureId: expect.any(String),
+      listeners: 0,
       sampleRate: 24000,
       channels: 1,
       encoding: "pcm_s16le",
@@ -112,7 +120,7 @@ describe("captureStream WebSocket endpoint", () => {
     expect(finalized.type).toBe("capture.finalized");
     if (finalized.type === "capture.finalized") {
       expect(finalized.sessionId).toBe("test-session-1");
-      expect(finalized.wavFileName).toBe("capture-test-session-1.wav");
+      expect(finalized.wavFileName).toBe(`capture-${finalized.captureId}.wav`);
       expect(finalized.totalFrames).toBe(2);
       expect(finalized.totalBytes).toBe(16);
       expect(finalized.sampleRate).toBe(24000);
@@ -120,7 +128,9 @@ describe("captureStream WebSocket endpoint", () => {
 
     ws.close();
 
-    const wavBytes = await fs.readFile(path.join(tmpDir, "capture-test-session-1.wav"));
+    const [saved] = await listCaptureRecords(tmpDir);
+    expect(JSON.stringify(saved)).not.toContain("test-session-1");
+    const wavBytes = await fs.readFile(path.join(tmpDir, `capture-${saved.captureId}.wav`));
     const header = parseWavHeader(new Uint8Array(wavBytes));
     expect(header.sampleRate).toBe(24000);
     expect(header.channels).toBe(1);
@@ -144,9 +154,10 @@ describe("captureStream WebSocket endpoint", () => {
     expect(res1.type).toBe("capture.error");
     if (res1.type === "capture.error") expect(res1.code).toBe("session_not_started");
 
-    // Path traversal sessionId
-    const errTraversal = nextMessage(ws);
-    ws.send(
+    // Path traversal sessionId is refused and the connection closed
+    const badWs = await openSocket(wsUrl);
+    const errTraversal = nextMessage(badWs);
+    badWs.send(
       JSON.stringify({
         type: "capture.start",
         sessionId: "../escape",

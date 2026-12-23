@@ -13,6 +13,7 @@ import {
   type GeminiDescription,
 } from "./geminiEars";
 import { captureWavFileNameCandidates } from "./captureFiles";
+import { captureWavPath, latestCaptureForSession } from "./captureStore";
 
 export const HEARING_SESSION_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
 
@@ -78,8 +79,12 @@ export async function runHearingPipeline(
   const { dir, wavPathCandidates, spectrogramPath, packetPath } =
     resolveSessionArtifactPaths(sessionId, options.outputDir);
 
+  const latest = await latestCaptureForSession(dir, sessionId);
   let wavPath: string | undefined;
-  for (const candidate of wavPathCandidates) {
+  for (const candidate of [
+    ...(latest ? [captureWavPath(dir, latest.captureId)] : []),
+    ...wavPathCandidates,
+  ]) {
     try {
       await fs.access(candidate);
       wavPath = candidate;
