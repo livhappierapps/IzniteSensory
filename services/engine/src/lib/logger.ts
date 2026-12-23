@@ -9,6 +9,14 @@ export const logger = pino({
     "req.headers.cookie",
     "res.headers['set-cookie']",
   ],
+  serializers: {
+    // Never write a rejected request body to the logs.
+    err(err: unknown) {
+      const serialized = pino.stdSerializers.err(err as Error) as Record<string, unknown>;
+      if (serialized && typeof serialized === "object") delete serialized.body;
+      return serialized;
+    },
+  },
   ...(isProduction
     ? {}
     : {

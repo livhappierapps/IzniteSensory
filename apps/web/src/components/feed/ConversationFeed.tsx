@@ -971,8 +971,9 @@ export function ConversationFeed({
       shareScreen();
       screenIntervalRef.current = setInterval(shareScreen, VISION_INTERVAL_MS);
     } catch (err: any) {
-      // NotAllowedError = user dismissed the picker — not an error worth surfacing
-      if (err.name !== "NotAllowedError") {
+      if (err.name === "NotAllowedError") {
+        addMessage("system", "Screen sharing was cancelled, so Leo can't see your screen.");
+      } else {
         addMessage("system", `Screen share error: ${err.message}`);
       }
     } finally {
