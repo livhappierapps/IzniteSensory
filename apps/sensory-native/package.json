@@ -1,21 +1,24 @@
 {
   "name": "@iznite-sensory/sensory-native",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start --dev-client",
     "typecheck": "tsc --noEmit",
-    "lint": "node ../../packages/theme/scripts/check-pairs.mjs app",
+    "test": "vitest run",
+    "lint": "node ../../packages/theme/scripts/check-pairs.mjs app src",
     "doctor": "expo-doctor"
   },
   "dependencies": {
     "@iznite-sensory/theme": "workspace:*",
     "expo": "~58.0.26",
+    "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.21",
     "expo-file-system": "~58.0.18",
+    "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.32",
     "expo-splash-screen": "~58.0.14",
@@ -28,6 +31,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
   }
 }

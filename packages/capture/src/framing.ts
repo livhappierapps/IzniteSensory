@@ -31,7 +31,7 @@ export interface DecodedPcmFrame {
 export type CaptureClientControlMessage =
   | {
       type: "capture.start";
-      sessionId?: string;
+      sessionId: string;
       sampleRate: number;
       channels: 1;
       encoding: "pcm_s16le";
@@ -44,6 +44,9 @@ export type CaptureServerMessage =
   | {
       type: "capture.started";
       sessionId: string;
+      captureId: string;
+      /** AI agents and users currently hearing this capture. */
+      listeners: number;
       sampleRate: number;
       channels: 1;
       encoding: "pcm_s16le";
@@ -55,8 +58,13 @@ export type CaptureServerMessage =
       receivedBytes: number;
     }
   | {
+      type: "capture.listeners";
+      count: number;
+    }
+  | {
       type: "capture.finalized";
       sessionId: string;
+      captureId: string;
       wavFileName: string;
       totalFrames: number;
       totalBytes: number;

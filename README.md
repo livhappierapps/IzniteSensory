@@ -6,13 +6,39 @@ It was formerly **AIs & Ears**, which is now retired. Its code and history, alon
 
 ## What works now
 
-- **Raw audio capture** (`apps/sensory-native`, `packages/capture`): the Expo SDK 58 app records the microphone as 16-bit mono PCM at 24 kHz and streams it to the engine over a WebSocket (`/api/capture-stream`). The engine saves one WAV file per session. If the engine can't be reached, the app saves the most recent 30 seconds as a WAV on the phone. Capture only runs while the app is open on screen.
+- **Raw audio capture** (`apps/sensory-native`, `packages/capture`): the Expo SDK 58 app records the microphone as 16-bit mono PCM at 24 kHz and streams it to the engine over a WebSocket (`/api/capture-stream`). The engine saves every recording as its own WAV file and deletes it after 24 hours. If the engine can't be reached, the app saves the most recent 30 seconds as a WAV on the phone. Capture only runs while the app is open on screen.
+- **Live listening for AI agents** (`services/engine/src/websocket/captureListen.ts`): an authorized agent stays connected and hears the raw audio as it is captured, with nothing to tap or send. It can also download the finished WAV. See [Connect an AI](#connect-an-ai).
 - **Music analysis** (`packages/music-analysis`): uses ffmpeg to measure duration, RMS and peak volume, loudness, silence, onset rate and a rough BPM, and draws a spectrogram.
 - **Gemini ears** (`services/engine/src/lib/geminiEars.ts`): sends the audio itself to Gemini, which describes the voices, music, ambience and notable events. There is no transcription step. It listens to a 16 kHz copy of up to the first two minutes of a recording. The original WAV is not changed.
 - **Hearing packets** (`services/engine/src/lib/hearingPipeline.ts`): each analyzed session gets a JSON file with the measurements and Gemini's description, plus a spectrogram image. Without `GEMINI_API_KEY`, or if Gemini fails, the packet still has the measurements and spectrogram.
 - **Capture and hearing now line up:** the hearing step finds the WAV files that capture saves. An earlier filename mismatch is fixed.
 
-Capture has not been tested on a real phone yet, and the app does not request hearing packets yet.
+Capture has not been tested on a real phone yet, and the app does not request hearing packets yet. Gemini ears is optional: capture and live listening work without it.
+
+### Connect an AI
+
+There are two ways to connect:
+
+- **An AI agent, on its own.** The agent sends the engine's `BRIDGE_API_KEY`. It can connect at any time and wait. When a capture starts in the app, the audio begins arriving.
+- **A person.** Sign in to the app with the owner pass or a session ID, then start a capture. The app shows how many listeners are connected. A session ID also works in place of the bridge key below.
+
+Send `Authorization: Bearer <bridge key or session ID>` with each request.
+
+| Endpoint | What it does |
+| --- | --- |
+| `WS /api/listen` | Live raw audio. Add `?captureId=` to follow one capture |
+| `GET /api/captures` | List active and finished captures |
+| `GET /api/captures/:id/audio` | Download the raw WAV. `:id` is a capture ID, or a session ID for that session's latest capture |
+
+`/api/listen` sends JSON events (`listen.ready`, `capture.started`, `listen.following`, `capture.stopped`) and binary audio frames. Each frame is a 16-byte header followed by 16-bit little-endian mono PCM, exactly as the phone sent it. Frames always belong to the capture named in the last `listen.following` event.
+
+The bridge key and owner sessions hear owner and bridge captures. Any other session hears only its own.
+
+[`tools/ai-listener-example.mjs`](tools/ai-listener-example.mjs) is a small working client:
+
+```bash
+ENGINE_URL=http://localhost:3000 LISTEN_KEY=<bridge key or session ID> node tools/ai-listener-example.mjs ./recordings
+```
 
 ### Hearing endpoints
 
@@ -82,7 +108,17 @@ pnpm --filter @iznite-sensory/engine dev
 cd apps/sensory-native && EXPO_PUBLIC_API_URL=http://<your-computer-ip>:3000 pnpm exec expo start --go
 ```
 
-Scan the QR code, start a capture, then stop it. The WAV appears in the engine's capture folder.
+Scan the QR code, sign in with the engine's `OWNER_PASS`, start a capture, then stop it. The WAV appears in the engine's capture folder.
+
+**Android release APK**, built locally with JDK 17 and the Android SDK:
+
+```bash
+cd apps/sensory-native
+npx expo prebuild --platform android --clean
+cd android && EXPO_PUBLIC_API_URL=https://<your-engine> ./gradlew assembleRelease
+```
+
+Pass your own signing key to Gradle for a build you plan to share.
 
 ## Environment variables
 
@@ -96,6 +132,7 @@ Set these in the shell or on the host. Never commit their values. `services/engi
 | `AUTO_HEAR_ON_CAPTURE` | Set to `true` to analyze each recording when it ends |
 | `DATABASE_URL` | Postgres for sessions; without it they are kept in memory |
 | `OWNER_PASS` | Owner access |
+| `BRIDGE_API_KEY` | Lets an AI agent listen, and lets Middleman create sessions |
 | `XAI_API_KEY` | Live voice and vision |
 | `FFMPEG_BIN` | Uses a specific ffmpeg instead of the bundled one |
 | `PORT` | Engine port |

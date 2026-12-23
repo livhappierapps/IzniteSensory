@@ -17,19 +17,28 @@ import {
   type AudioStreamBuffer,
 } from "expo-audio";
 import { File, Paths } from "expo-file-system";
+import { useKeepAwake } from "expo-keep-awake";
 import {
   CaptureController,
   DEFAULT_SAMPLE_RATE,
-  encodePcmFrame,
   type AudioLevels,
-  type CaptureServerMessage,
   type PcmFrame,
   type PermissionState,
 } from "@iznite-sensory/capture";
 import { colors, radius, space } from "@iznite-sensory/theme";
-import { getCaptureWsUrl } from "../src/api";
+import { API_URL, getCaptureWsUrl, signIn } from "../src/api";
+import { CaptureClient, type CaptureOutcome } from "../src/captureClient";
+import { MoreApps } from "../src/MoreApps";
 
-type TransportMode = "idle" | "connecting" | "streaming" | "local-fallback";
+type TransportMode = "idle" | "connecting" | "streaming" | "saving" | "local-fallback";
+
+const SESSION_ERRORS = new Set(["session_required", "invalid_session", "session_expired"]);
+
+/** Keeps the screen on while mounted: capture stops when the screen locks. */
+function KeepAwake() {
+  useKeepAwake();
+  return null;
+}
 
 const INITIAL_LEVELS: AudioLevels = {
   rms: 0,
@@ -47,19 +56,23 @@ function mapPermission(granted: boolean, status?: string): PermissionState {
 
 // Foreground-only raw PCM16 capture screen. Pink is always paired with turquoise.
 export default function CaptureScreen() {
-  const [wsUrl, setWsUrl] = useState(() => getCaptureWsUrl());
+  // Kept in memory only, so closing the app signs out.
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [credential, setCredential] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
+  const [captureId, setCaptureId] = useState<string | null>(null);
+  const [listeners, setListeners] = useState(0);
   const [transport, setTransport] = useState<TransportMode>("idle");
   const [levels, setLevels] = useState<AudioLevels>(INITIAL_LEVELS);
   const [sampleRate, setSampleRate] = useState(DEFAULT_SAMPLE_RATE);
   const [framesSent, setFramesSent] = useState(0);
   const [framesAcked, setFramesAcked] = useState(0);
   const [bufferedSec, setBufferedSec] = useState(0);
-  const [statusNote, setStatusNote] = useState("Ready — foreground raw PCM16 capture.");
+  const [statusNote, setStatusNote] = useState("Sign in to start.");
   const [savedWavUri, setSavedWavUri] = useState<string | null>(null);
 
-  const wsRef = useRef<WebSocket | null>(null);
-  const wsStartedRef = useRef(false);
-  const fallbackRef = useRef(false);
+  const clientRef = useRef<CaptureClient | null>(null);
+  const busyRef = useRef(false);
   const isCapturingRef = useRef(false);
   const controllerRef = useRef<CaptureController | null>(null);
 
@@ -77,21 +90,6 @@ export default function CaptureScreen() {
       });
     },
   });
-
-  const closeSocket = useCallback((sendStop: boolean) => {
-    const ws = wsRef.current;
-    wsRef.current = null;
-    wsStartedRef.current = false;
-    if (!ws) return;
-    try {
-      if (sendStop && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: "capture.stop" }));
-      }
-      ws.close();
-    } catch {
-      // ignore close errors
-    }
-  }, []);
 
   const saveLocalWav = useCallback(async (): Promise<string | null> => {
     const ctrl = controllerRef.current;
@@ -112,28 +110,7 @@ export default function CaptureScreen() {
     const ctrl = controllerRef.current;
     if (ctrl) setBufferedSec(ctrl.bufferedSeconds);
 
-    const ws = wsRef.current;
-    if (!ws || ws.readyState !== WebSocket.OPEN || fallbackRef.current) return;
-
-    if (!wsStartedRef.current) {
-      wsStartedRef.current = true;
-      ws.send(
-        JSON.stringify({
-          type: "capture.start",
-          sampleRate: frame.sampleRate,
-          channels: 1,
-          encoding: "pcm_s16le",
-        }),
-      );
-    }
-
-    const packet = encodePcmFrame({
-      seq: frame.seq,
-      sampleRate: frame.sampleRate,
-      channels: 1,
-      pcmBytes: frame.pcmBytes,
-    });
-    ws.send(packet);
+    clientRef.current?.send(frame);
   }, []);
 
   if (!controllerRef.current) {
@@ -168,105 +145,128 @@ export default function CaptureScreen() {
     });
   }
 
-  const stopCapture = useCallback(
-    async (reason?: string) => {
-      if (!isCapturingRef.current) return;
-      isCapturingRef.current = false;
-
-      const wasFallback = fallbackRef.current;
-      await controllerRef.current?.stop();
-      closeSocket(!wasFallback);
-      setTransport("idle");
-      setLevels(INITIAL_LEVELS);
-
-      if (wasFallback) {
-        try {
-          const uri = await saveLocalWav();
-          setStatusNote(
-            uri
-              ? `Stopped (local fallback). Saved WAV to ${uri}`
-              : reason ?? "Stopped (local fallback, no samples captured).",
-          );
-        } catch (err) {
-          setStatusNote(
-            `Stopped, but local WAV save failed: ${err instanceof Error ? err.message : String(err)}`,
-          );
-        }
-      } else {
-        setStatusNote(reason ?? "Capture stopped and server WAV finalized.");
+  const saveFallback = useCallback(
+    async (why: string) => {
+      try {
+        const uri = await saveLocalWav();
+        setStatusNote(
+          uri ? `${why} The last 30 seconds are saved on this phone.` : `${why} No audio was saved.`,
+        );
+      } catch {
+        setStatusNote(`${why} Saving on this phone failed too.`);
       }
     },
-    [closeSocket, saveLocalWav],
+    [saveLocalWav],
+  );
+
+  const stopCapture = useCallback(
+    async (reason = "") => {
+      if (!isCapturingRef.current) return;
+      isCapturingRef.current = false;
+      const client = clientRef.current;
+      setTransport("saving");
+      setStatusNote("Saving…");
+      try {
+        await controllerRef.current?.stop();
+      } catch {
+        // The audio already sent can still be saved.
+      }
+      const outcome: CaptureOutcome = client
+        ? await client.finish()
+        : { saved: false, code: "not_connected", message: "Not connected to the engine" };
+      clientRef.current = null;
+      setLevels(INITIAL_LEVELS);
+      setListeners(0);
+      if (outcome.saved) {
+        setCaptureId(outcome.capture.captureId);
+        setStatusNote(
+          `${reason}Saved ${outcome.capture.durationSeconds}s (${outcome.capture.totalFrames} frames).`,
+        );
+      } else {
+        await saveFallback(`${reason}${outcome.message}.`);
+        if (SESSION_ERRORS.has(outcome.code)) setSessionId(null);
+      }
+      setTransport("idle");
+      busyRef.current = false;
+    },
+    [saveFallback],
   );
 
   const startCapture = useCallback(async () => {
-    if (isCapturingRef.current) return;
+    if (busyRef.current || !sessionId) return;
+    busyRef.current = true;
     setSavedWavUri(null);
+    setCaptureId(null);
     setFramesSent(0);
     setFramesAcked(0);
     setBufferedSec(0);
-    fallbackRef.current = false;
-    wsStartedRef.current = false;
-    setTransport("connecting");
-    setStatusNote("Connecting to engine WebSocket…");
+    setListeners(0);
 
-    const ws = new WebSocket(wsUrl.trim());
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      if (wsRef.current !== ws) return;
-      fallbackRef.current = false;
-      setTransport("streaming");
-      setStatusNote("Streaming raw PCM16 frames to engine.");
-    };
-
-    ws.onmessage = (event) => {
-      try {
-        const msg = JSON.parse(String(event.data)) as CaptureServerMessage;
-        if (msg.type === "capture.ack") {
-          setFramesAcked(msg.receivedFrames);
-        } else if (msg.type === "capture.finalized") {
-          setStatusNote(
-            `Engine saved ${msg.wavFileName} (${msg.durationSeconds}s, ${msg.totalFrames} frames).`,
-          );
-        } else if (msg.type === "capture.error") {
-          setStatusNote(`Engine error (${msg.code}): ${msg.message}`);
-        }
-      } catch {
-        // ignore non-JSON frames
-      }
-    };
-
-    ws.onerror = () => {
-      if (!isCapturingRef.current) return;
-      fallbackRef.current = true;
-      setTransport("local-fallback");
-      setStatusNote("Engine WS unreachable — capturing to local WAV fallback.");
-    };
-
-    ws.onclose = () => {
-      if (!isCapturingRef.current) return;
-      fallbackRef.current = true;
-      setTransport("local-fallback");
-      setStatusNote("Engine WS closed — continuing in local WAV fallback.");
-    };
-
+    const controller = controllerRef.current;
     try {
+      // Ask first: the permission dialog takes the app out of the foreground,
+      // which would otherwise count as leaving the app and stop the capture.
+      if ((await controller?.ensurePermission()) !== "granted") {
+        throw new Error("Microphone permission is needed to capture.");
+      }
+      setTransport("connecting");
+      setStatusNote("Connecting. A sleeping engine can take a minute; audio is kept meanwhile.");
+      const client = new CaptureClient({
+        url: getCaptureWsUrl(),
+        sessionId,
+        onStarted: (id) => {
+          setCaptureId(id);
+          if (!isCapturingRef.current) return;
+          setTransport("streaming");
+          setStatusNote("Live. Connected agents hear this as it happens.");
+        },
+        onAck: setFramesAcked,
+        onListeners: setListeners,
+        onEnd: (outcome) => {
+          // Already stopping: stopCapture reports the outcome.
+          if (clientRef.current !== client || !isCapturingRef.current) return;
+          if (outcome.saved || SESSION_ERRORS.has(outcome.code)) {
+            void stopCapture();
+          } else {
+            setListeners(0);
+            setTransport("local-fallback");
+            setStatusNote(`${outcome.message}. Keeping the last 30 seconds on this phone.`);
+          }
+        },
+      });
+      clientRef.current = client;
       isCapturingRef.current = true;
-      await controllerRef.current?.start();
+      await controller?.start();
     } catch (err) {
       isCapturingRef.current = false;
-      closeSocket(false);
+      const client = clientRef.current;
+      clientRef.current = null;
+      void client?.finish(0);
+      busyRef.current = false;
       setTransport("idle");
       setStatusNote(err instanceof Error ? err.message : "Failed to start capture.");
     }
-  }, [closeSocket, wsUrl]);
+  }, [sessionId, stopCapture]);
+
+  const submitCredential = useCallback(async () => {
+    setSigningIn(true);
+    setStatusNote("Signing in. A sleeping engine can take a minute.");
+    try {
+      setSessionId(await signIn(credential));
+      setCredential("");
+      setStatusNote("Ready.");
+    } catch (err) {
+      setStatusNote(err instanceof Error ? err.message : "Sign-in failed.");
+    } finally {
+      setSigningIn(false);
+    }
+  }, [credential]);
 
   // Foreground-only enforcement: stop capture immediately if app leaves active state.
   useEffect(() => {
     const sub = AppState.addEventListener("change", (nextState) => {
       if (nextState !== "active" && isCapturingRef.current) {
-        void stopCapture("Capture stopped automatically (foreground-only mode).");
+        void stopCapture("Stopped because the app left the screen. ");
       }
     });
     return () => {
@@ -278,14 +278,16 @@ export default function CaptureScreen() {
   }, [stopCapture]);
 
   const vuPercent = Math.round(levels.vu * 100);
-  const capturing = isStreaming || transport === "streaming" || transport === "local-fallback";
+  const saving = transport === "saving";
+  const capturing = !saving && (isStreaming || transport !== "idle");
 
   return (
     <ScrollView contentContainerStyle={styles.root}>
-      <Stack.Screen options={{ title: "Iznite Sensory — Capture" }} />
+      <Stack.Screen options={{ title: "Iznite Sensory" }} />
+      {capturing ? <KeepAwake /> : null}
 
       <View style={styles.headerRow}>
-        <Text style={styles.title}>Raw PCM16 Capture</Text>
+        <Text style={styles.title}>Live Capture</Text>
         <View
           style={[
             styles.badge,
@@ -301,22 +303,35 @@ export default function CaptureScreen() {
       </View>
 
       <Text style={styles.sub}>
-        Foreground-only live mic stream ({sampleRate} Hz, 16-bit mono PCM).
+        Raw microphone audio ({sampleRate} Hz, 16-bit), sent live to your connected agents. Records
+        only while this screen is open.
       </Text>
 
-      <View style={styles.card}>
-        <Text style={styles.label}>Engine WebSocket URL</Text>
-        <TextInput
-          style={styles.input}
-          value={wsUrl}
-          onChangeText={setWsUrl}
-          editable={!capturing}
-          autoCapitalize="none"
-          autoCorrect={false}
-          placeholder="ws://192.168.1.x:3000/api/capture-stream"
-          placeholderTextColor={colors.textMuted}
-        />
-      </View>
+      {sessionId ? null : (
+        <View style={styles.card}>
+          <Text style={styles.label}>Owner pass or session ID</Text>
+          <TextInput
+            style={styles.input}
+            value={credential}
+            onChangeText={setCredential}
+            editable={!signingIn}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder="Paste it here"
+            placeholderTextColor={colors.textMuted}
+            onSubmitEditing={() => void submitCredential()}
+          />
+          <Pressable
+            style={[styles.secondaryBtn, (signingIn || !credential.trim()) && styles.btnDisabled]}
+            disabled={signingIn || !credential.trim()}
+            onPress={() => void submitCredential()}
+          >
+            <Text style={styles.secondaryBtnText}>{signingIn ? "Signing in…" : "Sign in"}</Text>
+          </Pressable>
+          <Text style={styles.stat}>Engine: {API_URL}</Text>
+        </View>
+      )}
 
       <View style={styles.card}>
         <View style={styles.meterHeader}>
@@ -337,16 +352,21 @@ export default function CaptureScreen() {
         <View style={styles.statsRow}>
           <Text style={styles.stat}>Frames: {framesSent}</Text>
           <Text style={styles.stat}>Acked: {framesAcked}</Text>
-          <Text style={styles.stat}>Buffer: {bufferedSec.toFixed(1)}s</Text>
+          <Text style={styles.stat}>Listening: {listeners}</Text>
         </View>
       </View>
 
       <Pressable
-        style={[styles.primaryBtn, capturing ? styles.stopBtn : styles.startBtn]}
+        style={[
+          styles.primaryBtn,
+          capturing ? styles.stopBtn : styles.startBtn,
+          (saving || !sessionId) && styles.btnDisabled,
+        ]}
+        disabled={saving || !sessionId}
         onPress={() => void (capturing ? stopCapture() : startCapture())}
       >
         <Text style={styles.primaryBtnText}>
-          {capturing ? "Stop Capture" : "Start Live Capture"}
+          {saving ? "Saving…" : capturing ? "Stop Capture" : "Start Live Capture"}
         </Text>
       </Pressable>
 
@@ -368,8 +388,11 @@ export default function CaptureScreen() {
       <View style={styles.card}>
         <Text style={styles.label}>Status</Text>
         <Text style={styles.statusText}>{statusNote}</Text>
+        {captureId ? <Text style={styles.uriText}>Capture ID: {captureId}</Text> : null}
         {savedWavUri ? <Text style={styles.uriText}>{savedWavUri}</Text> : null}
       </View>
+
+      <MoreApps />
     </ScrollView>
   );
 }

@@ -6,6 +6,7 @@ import aiTokenRouter from "./aiToken";
 import grokVisionRouter from "./grokVision";
 import musicAnalyzeRouter from "./musicAnalyze";
 import hearingRouter from "./hearing";
+import capturesRouter from "./captures";
 import bridgeRouter from "./bridge";
 import downloadRouter from "./download";
 import ownerPassRouter from "./ownerPass";
@@ -20,6 +21,7 @@ router.use(aiTokenRouter);
 router.use(grokVisionRouter);
 router.use(musicAnalyzeRouter);
 router.use(hearingRouter);
+router.use(capturesRouter);
 router.use("/bridge", bridgeRouter);
 router.use("/download", downloadRouter);
 
